@@ -1,0 +1,53 @@
+name: Release on Main Merge
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'LICENSE'
+      - 'CONTRIBUTING.md'
+      - 'CODE_OF_CONDUCT.md'
+      - 'SECURITY.md'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Extract version and changelog notes
+        id: meta
+        run: |
+          VERSION=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          NOTES=$(awk "/^## \[$VERSION\]/{flag=1; next} /^## \[/{flag=0} flag" CHANGELOG.md)
+          {
+            echo "notes<<EOF"
+            echo "$NOTES"
+            echo "EOF"
+          } >> $GITHUB_OUTPUT
+
+      - name: Build package
+        run: uv build
+
+      - name: Generate SHA-256 checksum
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS.txt
+
+      - name: Create Tag and GitHub Release
+        uses: ./.github/actions/create-release
+        with:
+          version: ${{ steps.meta.outputs.version }}
+          changelog_notes: ${{ steps.meta.outputs.notes }}
+          assets_glob: "dist/*"
+          github_token: ${{ secrets.GITHUB_TOKEN }}
