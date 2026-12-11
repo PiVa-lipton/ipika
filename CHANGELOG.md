@@ -3,10 +3,10 @@
 Усі суттєві зміни в цьому проєкті документуються у цьому файлі.
 Формат базується на [Keep a Changelog](https://keepachangelog.com/uk/1.0.0/).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-11
 ### Added
-- Файли спільноти (`LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`).
-- Шаблони для Issues та Pull Requests у директорії `.github/`.
+- Додано ендпоінт `GET /version` з інформацією про версію сервісу.
+- Налаштовано CI/CD пайплайни GitHub Actions для збірки пакета, перевірки SHA-256 та автоматичного створення релізів.
 
 ## [0.1.0] - 2026-12-11
 ### Added

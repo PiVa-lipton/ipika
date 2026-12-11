@@ -21,3 +21,7 @@ def get_items():
 @app.get("/items/{item_id}")
 def get_item(item_id: int):
     return {"item_id": item_id}
+
+@app.get("/version")
+def get_version():
+    return {"version": "0.2.0", "strategy": "SemVer"}
