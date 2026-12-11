@@ -9,3 +9,7 @@ def root():
 @app.get("/health")
 def health():
     return {"health": "healthy"}
+
+@app.get("/info")
+def get_info():
+    return {"version": "1.0.0"}
