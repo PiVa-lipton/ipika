@@ -1,0 +1,35 @@
+name: "Create Tag and GitHub Release"
+description: "Composite action that creates a git tag and publishes a GitHub Release with assets"
+inputs:
+  version:
+    description: "Release version (e.g. 0.2.0)"
+    required: true
+  changelog_notes:
+    description: "Release notes extracted from CHANGELOG.md"
+    required: true
+  assets_glob:
+    description: "Glob pattern for release assets"
+    required: true
+  github_token:
+    description: "GitHub Token"
+    required: true
+runs:
+  using: "composite"
+  steps:
+    - name: Create and push git tag
+      shell: bash
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git tag -a "v${{ inputs.version }}" -m "Release v${{ inputs.version }}"
+        git push origin "v${{ inputs.version }}"
+
+    - name: Publish GitHub Release
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: "v${{ inputs.version }}"
+        name: "Release v${{ inputs.version }}"
+        body: ${{ inputs.changelog_notes }}
+        files: ${{ inputs.assets_glob }}
+      env:
+        GITHUB_TOKEN: ${{ inputs.github_token }}
